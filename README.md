@@ -350,3 +350,75 @@ For a hackathon demo, the first implementation should focus on a narrow but real
 - Which approval workflow should be used: command-line approval, web UI approval, Slack/Teams approval, or ServiceNow approval?
 - What knowledge base format will be used initially: markdown files, Confluence export, vector database, or static demo documents?
 - What success metrics should be shown: investigation time saved, number of systems queried, confidence score, evidence count, or automated documentation quality?
+
+## Integration Approach: MCP Servers, Skills, and Connectors
+
+OpsPilot AI should integrate with enterprise systems through a combination of **MCP servers**, **agent skills**, and controlled API connectors. Each layer has a different responsibility.
+
+### MCP Servers Needed
+
+MCP servers expose enterprise systems as safe, structured tools that the agent can call during investigation and approved execution.
+
+- **ServiceNow MCP Server**
+  - Read assigned incidents, comments, work notes, attachments, priorities, assignment groups, and state history.
+  - Search historical incidents, known-error records, and problem records.
+  - Post approved work notes, user updates, state changes, and closure notes.
+- **Databricks MCP Server**
+  - List workspaces, workflows, jobs, runs, tasks, clusters, notebooks, and pipeline status.
+  - Retrieve run history, cluster events, Spark driver/executor logs, task failures, parameters, and error traces.
+  - Execute approved actions such as retrying or restarting jobs when allowed by policy.
+- **AWS MCP Server**
+  - Inspect S3 paths, IAM roles and policies, Secrets Manager references, CloudWatch logs/metrics, networking, compute status, and service health indicators.
+  - Validate permissions, missing files, throttling, connectivity, credential, and resource availability issues.
+  - Execute approved remediation actions only when explicitly enabled and approved.
+- **Jira MCP Server**
+  - Search related stories, bugs, tasks, epics, releases, and historical delivery work.
+  - Create or update approved Jira issues with evidence, acceptance criteria, impact, and ServiceNow links.
+- **GitHub MCP Server**
+  - Inspect repositories, commits, pull requests, deployment manifests, workflow files, configuration changes, and release history.
+  - Propose code or configuration fixes through pull requests when approved.
+- **Slack or Microsoft Teams MCP Server**
+  - Draft stakeholder communications and send approved updates to channels or users.
+  - Search relevant operational discussion threads if permitted by governance.
+- **Knowledge Base MCP Server**
+  - Search runbooks, SOPs, wikis, Confluence pages, internal docs, previous postmortems, and known-error documents.
+  - Return cited source snippets and document links for evidence-backed reasoning.
+- **Observability MCP Server**
+  - Query logs, metrics, traces, dashboards, alerts, pipeline health, service-level indicators, and operational trends from tools such as CloudWatch, Datadog, Splunk, Grafana, or Prometheus.
+
+### Agent Skills Needed
+
+Skills define repeatable operational procedures and reasoning playbooks that the agent follows consistently.
+
+- **Incident Triage Skill**: classify incident type, severity, business impact, missing information, and escalation path.
+- **Databricks Failure Analysis Skill**: investigate failed jobs, notebooks, clusters, Spark errors, retries, data inputs, and previous successful runs.
+- **AWS Dependency Check Skill**: validate S3, IAM, secrets, networking, compute, CloudWatch, and service health dependencies.
+- **Log Analysis Skill**: summarize large logs, extract error signatures, group stack traces, identify anomalies, and map errors to probable causes.
+- **Root Cause Reasoning Skill**: correlate evidence across systems, compare historical patterns, generate hypotheses, and assign confidence scores.
+- **Runbook Execution Skill**: match incidents to approved runbooks, explain risks, request approval, and execute only authorized steps.
+- **Ticket Documentation Skill**: draft ServiceNow work notes, closure notes, Jira defects/tasks, acceptance criteria, and incident-to-Jira traceability.
+- **Stakeholder Communication Skill**: create technical and non-technical updates for Slack, Teams, email, or ServiceNow comments.
+- **Postmortem and Reporting Skill**: generate incident summaries, impact assessments, root cause analyses, preventive actions, and executive reports.
+- **Learning Skill**: index new incidents, resolutions, recurring patterns, and preventive actions into the knowledge base.
+
+### Connector and Credential Requirements
+
+- OAuth, personal access token, service account, or cloud role access for each integrated system.
+- Least-privilege scopes separated by read-only investigation and write/action execution.
+- Secret storage in an approved vault or secret manager.
+- Environment-specific configuration for development, demo, staging, and production.
+- Network allowlisting or private connectivity where enterprise systems are not public.
+- Rate-limit handling, retries, timeouts, and graceful degradation when a system is unavailable.
+
+### Recommended Hackathon Integration Scope
+
+For the hackathon MVP, implement a small but convincing integration set:
+
+1. **Databricks MCP or connector** for job run history and failure logs.
+2. **Knowledge Base MCP or local document retriever** for runbooks and past incidents.
+3. **Mock or sandbox AWS connector** for S3/IAM/cloud dependency checks.
+4. **Mock or sandbox ServiceNow connector** for incident intake and work-note updates.
+5. **Mock or sandbox Jira connector** for follow-up task creation.
+6. **Slack/Teams notification mock** for approved stakeholder updates.
+
+This scope is enough to demonstrate GPT reasoning across multiple tools, a planner-generated task graph, specialized workers, evidence gathering, approved execution, documentation, and learning without requiring risky production access.
